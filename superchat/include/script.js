@@ -447,17 +447,63 @@
 				const pfxHtml = entry.pfx ? '<span style="color:' + pfxColor + '">' + esc(entry.pfx) + '</span>' : '';
 				div.innerHTML = pfxHtml + esc(entry.bare);
 				div.title = entry.bare;
-				div.ondblclick = (function (b) { return function () {
-					if (wcMode) return WeeChat.query(b);
-					if (!windows[b]) createWindow(b);
-					switchWindow(b);
-				}; })(entry.bare);
+				div.onclick = (function (b) { return function () { openNickMenu(b, div); }; })(entry.bare);
+				div.ondblclick = (function (b) { return function () { nickAction('query', b); }; })(entry.bare);
 				frag.appendChild(div);
 			});
 		});
 
 		nicklistEl.appendChild(frag);
 	}
+
+	// --- Nick menu (tap a nick in the nick list) ---
+	const nickMenuEl = document.getElementById('nick-menu');
+	let nickMenuTarget = '';
+
+	function openNickMenu(target, el) {
+		nickMenuTarget = target;
+		document.getElementById('nick-menu-title').textContent = target;
+		nickMenuEl.classList.remove('hidden');
+		const r = el.getBoundingClientRect();
+		const w = nickMenuEl.offsetWidth;
+		const h = nickMenuEl.offsetHeight;
+		nickMenuEl.style.left = Math.max(8, Math.min(r.left - w - 4, window.innerWidth - w - 8)) + 'px';
+		nickMenuEl.style.top = Math.max(8, Math.min(r.top, window.innerHeight - h - 8)) + 'px';
+	}
+
+	function closeNickMenu() {
+		nickMenuEl.classList.add('hidden');
+	}
+
+	function nickAction(action, target) {
+		closeNickMenu();
+		if (isMobile()) closeDrawers();
+		if (action === 'query') {
+			if (wcMode) return WeeChat.query(target);
+			if (!windows[target]) createWindow(target);
+			switchWindow(target);
+		} else if (action === 'whois') {
+			if (wcMode) WeeChat.input(activeWindow, '/whois ' + target);
+			else send('WHOIS ' + target);
+		} else {
+			const v = inputEl.value;
+			inputEl.value = v ? v.replace(/\s*$/, ' ') + target + ' ' : target + ': ';
+			updateInputPreview();
+			inputEl.focus();
+		}
+	}
+
+	nickMenuEl.querySelectorAll('[data-action]').forEach(function (b) {
+		b.addEventListener('click', function () { nickAction(b.dataset.action, nickMenuTarget); });
+	});
+
+	document.addEventListener('pointerdown', function (e) {
+		if (!nickMenuEl.classList.contains('hidden') && !nickMenuEl.contains(e.target) && !e.target.closest('#nicklist .nick')) closeNickMenu();
+	});
+
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') closeNickMenu();
+	});
 
 	// --- Panel visibility ---
 	function isChanWindow(name) {
@@ -998,6 +1044,11 @@
 		case '421': case '432': case '441': case '442':
 		case '461': case '462': case '471': case '473': case '474': case '475':
 			addMessage(activeWindow, chatNick('!!!', '#f00') + '<span style="color:#f00">' + esc(p.slice(1).join(' ')) + '</span>', timestamp);
+			break;
+
+		case '311': case '312': case '313': case '317': case '318': case '319':
+		case '301': case '330': case '338': case '378': case '379': case '671': case '276':
+			addMessage(activeWindow, chatNick('***', '#888') + '<span style="color:#888">' + esc(p.slice(1).join(' ')) + '</span>', timestamp);
 			break;
 
 		default:
