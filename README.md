@@ -1,35 +1,101 @@
+<div align="center">
+
+<a href="https://webchat.supernets.org"><img src="superchat/include/logo.png" alt="SuperCHAT" width="220"></a>
+
 # SuperCHAT
 
-> Bare minimal websockets based IRC client
+**A bare minimal WebSocket IRC client that runs entirely in your browser.**
 
-**Live Demo:** [https://webchat.supernets.org](https://webchat.supernets.org)
+[![Release](https://img.shields.io/github/v/release/supernets/superchat?style=flat-square&color=00ffff&labelColor=111111)](https://github.com/supernets/superchat/releases)
+[![Live demo](https://img.shields.io/badge/live_demo-webchat.supernets.org-00ffff?style=flat-square&labelColor=111111)](https://webchat.supernets.org)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-00ff00?style=flat-square&labelColor=111111)](#self-hosting)
+[![Build step](https://img.shields.io/badge/build_step-none-00ff00?style=flat-square&labelColor=111111)](#self-hosting)
+[![IRCv3](https://img.shields.io/badge/IRCv3-server--time%20%7C%20batch%20%7C%20chathistory-ff00ff?style=flat-square&labelColor=111111)](https://ircv3.net)
+[![PWA](https://img.shields.io/badge/PWA-installable-ffff00?style=flat-square&labelColor=111111)](#features)
 
-![Preview](.screens/preview.png)
+<img src=".screens/preview.png" alt="SuperCHAT preview">
 
-A client-side JavaScript IRC client that connects through WebSocket gateways. No backend, no build process, no dependencies - just open it in a browser. It handles standard IRC protocol features, supports multiple channels, tracks highlights across all your conversations, and works on mobile. The interface uses monospace fonts for proper display of ASCII art and code.
+</div>
+
+SuperCHAT is a pure client-side IRC client. There is no backend, no build process and nothing to install. Drop the files on any web server, open the page, and connect to any IRC network with a WebSocket port. It can also act as a front end for your own WeeChat through its relay.
+
+The interface is built around a character-cell font *([Fairfax HD](https://www.kreativekorp.com/software/fonts/fairfaxhd/))*, so mIRC colors, ASCII art and box drawing line up the way they do in a terminal client.
 
 ## Features
-- Pure client-side *(runs entirely in browser)*
-- Multi-channel & private message support
-- IRCv3 capabilities *(server-time, batch, message-tags, chat history)*
-- Highlight tracking with audio & desktop notifications
-- Full mIRC color code support for formatted text
-- Mobile responsive with adjustable font sizes
-- Connect to any WebSocket-enabled IRC network
-- WeeChat relay client mode *(use your own WeeChat as the backend)*
+
+#### Chat
+- Multiple channels and private messages, with unread counts on every buffer
+- IRCv3 support *(server-time, batch, message-tags, chathistory)* so you see recent history when you join
+- Highlights on your nick as a whole word, with a sound, desktop notifications and a Hilights buffer
+- Full mIRC color and formatting support, plus a picker for writing it yourself
 - Searchable, sortable channel list *(click a channel to join)*
-- Installable as an app on desktop & mobile *(PWA)*
-- Cookie-based settings persistence
-- Auto-reconnect when disconnected
-- Toggle chan/nick list boxes and adjustable font size on mobile
+- A marker where you left off in each buffer, and a jump-to-bottom button when new lines arrive while you are scrolled up
+- Tab completion that cycles through matching nicks, most recent speakers first
+- Nick menu with Query, Mention and Whois
+- Confirmation before a multi-line paste is sent
+- Auto-reconnect that rejoins every open channel
 
-## WebSocket Requirement
+#### Layout
+- Show or hide timestamps *(12-hour)* and join/part/quit lines from the status bar
+- Font size control that scales the whole interface, with a larger default on big screens
+- Resizable buffer list, nick list and nick column, all remembered between visits
+- Click the topic bar to read the full topic
 
-**Important:** This client requires IRC networks with WebSocket gateway support. Standard IRC ports *(6667/6697)* will not work. You need a WebSocket-enabled port, typically 7000, 8080, or similar.
+#### Mobile
+- Buffer list and nick list slide over the chat as drawers
+- Touch-friendly buffer and nick rows, and a narrower nick column on phones
+- Installable as an app on desktop and mobile *(PWA)*
 
-## UnrealIRCd setup for Websockets
+#### WeeChat relay
+- Use your own WeeChat as the backend: buffers, history and nick lists all show up in the browser
+- WeeChat stays connected when you close the tab
+- TOTP support
 
-#### Create a listen block for websocket connections over TLS
+## Keyboard shortcuts
+
+| Keys                  | Action                                                     |
+|-----------------------|------------------------------------------------------------|
+| `Tab`                 | Complete a nick *(press again to cycle)* or a `#channel`   |
+| `Up` / `Down`         | Input history                                              |
+| `Alt+Up` / `Alt+Down` | Previous / next buffer                                     |
+| `Alt+A`               | Jump to the next buffer with activity *(highlights first)* |
+| `PageUp` / `PageDown` | Scroll the chat without leaving the input                  |
+| `Esc`                 | Close an open menu                                         |
+
+## Commands
+
+| Command                      | Description                           |
+|------------------------------|---------------------------------------|
+| `/join #channel [key]`       | Join a channel                        |
+| `/part [#channel] [reason]`  | Leave the current or given channel    |
+| `/msg nick text`             | Send a private message                |
+| `/query nick`                | Open a private message buffer         |
+| `/notice target text`        | Send a notice                         |
+| `/me action`                 | Send an action                        |
+| `/nick newnick`              | Change your nick                      |
+| `/topic [text]`              | Show or set the channel topic         |
+| `/list [filter]`             | Open the channel list                 |
+| `/close`                     | Leave the channel or close the buffer |
+| `/clear`                     | Clear the current buffer              |
+| `/raw text` or `/quote text` | Send a raw IRC line                   |
+| `/quit [reason]`             | Disconnect                            |
+
+Any other `/command` is sent to the server as is, so `/whois`, `/mode`, `/invite` and friends all work.
+
+## Self-hosting
+
+Copy the `superchat/` folder to any static web server and open `index.html`. That is the whole install.
+
+Browsers only allow secure WebSocket *(wss://)* connections from pages served over HTTPS, so host the client on HTTPS if you want to connect to TLS ports. If you put it behind a reverse proxy *(nginx, caddy, etc.)* that also proxies the WebSocket connection, forward the client's real IP *(`X-Forwarded-For` or `X-Real-IP`)* so the IRC server does not see every user coming from your proxy.
+
+## WebSocket requirement
+
+SuperCHAT needs an IRC network with a WebSocket port. Standard IRC ports *(6667/6697)* will not work. WebSocket ports are usually something like 7000 or 8080.
+
+### UnrealIRCd setup
+
+Create a listen block for WebSocket connections over TLS:
+
 ```
 listen {
     ip *;
@@ -41,14 +107,14 @@ listen {
     tls-options {
         certificate "tls/irc.crt";
         key "tls/irc.key";
-		options { no-client-certificate; }
+        options { no-client-certificate; }
     };
 };
 ```
 
-**Note:** The `no-client-certificate` is required to allow Chrome based browsers to connect. This is not required for Firefox though.
+The `no-client-certificate` option is required for Chrome based browsers to connect. Firefox does not need it.
 
-#### Load required modules
+Load the required modules:
 
 ```
 loadmodule "webserver";
@@ -56,19 +122,9 @@ loadmodule "websocket";
 loadmodule "websocket_common";
 ```
 
-### SSL/TLS & HTTPS Requirement
-
-**Important:** Browsers will not allow WSS (secure WebSocket) connections from non-HTTPS pages. If you're hosting this client over HTTP, you'll only be able to connect to WS (insecure) WebSocket servers, which most browsers restrict or block entirely.
-
-To connect to secure WSS servers, either:
-1. Host the client on HTTPS
-2. Use a reverse proxy (nginx, caddy, etc.) to serve the client over HTTPS and proxy WebSocket connections
-
-When using a reverse proxy, ensure it forwards the client's real IP address (use `X-Forwarded-For` or `X-Real-IP` headers) so IRC servers don't see all connections coming from your proxy's IP.
-
 ## WeeChat relay mode
 
-Pick **WeeChat relay** on the login screen to connect to your own WeeChat instead of an IRC server. All of your WeeChat buffers, history and nick lists show up in the browser, and WeeChat stays connected when you close the tab.
+Pick **WeeChat relay** on the login screen to connect to your own WeeChat instead of an IRC server.
 
 Requires WeeChat 4.0+ *(4.1+ for the channel list)* with a `weechat` protocol relay over TLS:
 
@@ -79,17 +135,20 @@ Requires WeeChat 4.0+ *(4.1+ for the channel list)* with a `weechat` protocol re
 /save
 ```
 
-The relay needs a valid TLS certificate. Click the **?** button next to the port field on the login screen for a full setup guide, including automatic Let's Encrypt renewal. TOTP is supported.
+The relay needs a valid TLS certificate. Click the **?** button next to the port field on the login screen for a full setup guide, including automatic Let's Encrypt renewal.
 
-### Help Build the Network List
+## Help build the network list
 
-We're creating a dropdown list of WebSocket-enabled IRC networks for easy connection. If your network supports WebSockets, [open an issue on GitHub](https://github.com/supernets/superchat/issues) with the following details:
+We are putting together a dropdown of WebSocket-enabled IRC networks for one-click connecting. If your network supports WebSockets, [open an issue](https://github.com/supernets/superchat/issues) with:
 - Network name
-- WebSocket server address & port
-- SSL/TLS support status
+- WebSocket server address and port
+- Whether it uses TLS
 - Suggested default channels *(optional)*
 
-Your contribution helps make IRC more accessible to browser-based users!
+## GrapheneOS note
 
-### GrapheneOS Note
-If using GrapheneOS/Vanadium browser, you must enable JIT permissions for WebSocket connections to work properly.
+On GrapheneOS with the Vanadium browser, enable JIT for the site or WebSocket connections will not work.
+
+---
+
+###### Mirrors: [SuperNETs](https://git.supernets.org/acidvegas/) • [GitHub](https://github.com/acidvegas/) • [GitLab](https://gitlab.com/acidvegas/) • [Codeberg](https://codeberg.org/acidvegas/)
