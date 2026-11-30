@@ -386,7 +386,14 @@ body {
 	text-overflow: ellipsis;
 	flex-shrink: 0;
 	min-height: 0;
-	cursor: default;
+	cursor: pointer;
+}
+
+#topicbar.expanded {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	max-height: 40vh;
+	overflow-y: auto;
 }
 
 #topicbar .topic-channel {

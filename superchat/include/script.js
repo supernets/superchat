@@ -492,6 +492,11 @@
 		nicklistEl.appendChild(frag);
 	}
 
+	// Tap the topic bar to show the full topic (links inside still open normally)
+	topicbarEl.addEventListener('click', function (e) {
+		if (!e.target.closest('a')) topicbarEl.classList.toggle('expanded');
+	});
+
 	// --- Nick menu (tap a nick in the nick list) ---
 	const nickMenuEl = document.getElementById('nick-menu');
 	let nickMenuTarget = '';
