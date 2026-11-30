@@ -1019,7 +1019,7 @@
 
 			if (!windows[wn]) createWindow(wn);
 
-			if (isChan) {
+			if (isChan && !replayingHistory) {
 				const plain = stripIRC(text).toLowerCase();
 				if (plain.indexOf(nick.toLowerCase()) !== -1) {
 					markActivity(wn, true, true);
@@ -1036,7 +1036,7 @@
 				}
 			}
 
-			if (!isChan) {
+			if (!isChan && !replayingHistory) {
 				playNotificationSound();
 				sendDesktopNotification('Message from ' + fromNick, stripIRC(isAction ? text.slice(8, -1) : text));
 			}
