@@ -140,6 +140,7 @@
 	const tsToggleBtn = document.getElementById('toggle-timestamps');
 	const fontDecBtn = document.getElementById('font-decrease');
 	const fontIncBtn = document.getElementById('font-increase');
+	const jumpBtn    = document.getElementById('jump-btn');
 
 	// --- Nick colors (LRU cache, 1000 max) ---
 	function hashStr(s) {
@@ -295,6 +296,7 @@
 
 	function switchWindow(name) {
 		if (!windows[name]) createWindow(name);
+		if (windows[activeWindow] && activeWindow !== name) windows[activeWindow].readMark = windows[activeWindow].messages.length;
 		activeWindow = name;
 		windows[name].unread = 0;
 		windows[name].mentioned = false;
@@ -347,7 +349,10 @@
 		const line = stampLine(html, timestamp);
 		const win = windows[windowName];
 		win.messages.push(line);
-		if (win.messages.length > 5000) win.messages.shift();
+		if (win.messages.length > 5000) {
+			win.messages.shift();
+			if (win.readMark) win.readMark--;
+		}
 
 		if (windowName === activeWindow) appendLine(line);
 		else markActivity(windowName, isMessage, false);
@@ -362,14 +367,43 @@
 		messagesEl.appendChild(div);
 		while (messagesEl.children.length > 5000) messagesEl.removeChild(messagesEl.firstChild);
 		if (atBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+		else showJump(jumpCount + 1);
 	}
+
+	// --- Jump-to-bottom button (counts lines that arrive while scrolled up) ---
+	let jumpCount = 0;
+
+	function showJump(n) {
+		jumpCount = n;
+		jumpBtn.textContent = '\u2193 ' + n + ' new';
+		jumpBtn.classList.toggle('hidden', !n);
+	}
+
+	messagesEl.addEventListener('scroll', function () {
+		if (jumpCount && messagesEl.scrollTop + messagesEl.clientHeight >= messagesEl.scrollHeight - 20) showJump(0);
+	});
+
+	jumpBtn.addEventListener('click', function () {
+		messagesEl.scrollTop = messagesEl.scrollHeight;
+		showJump(0);
+	});
 
 	function renderMessages() {
 		messagesEl.innerHTML = '';
+		showJump(0);
 		const win = windows[activeWindow];
 		if (!win) return;
 		const frag = document.createDocumentFragment();
-		win.messages.forEach(function (m) {
+		// WeeChat replaces buffer history on switch, so the marker is IRC-only
+		const mark = !wcMode && win.readMark > 0 && win.readMark < win.messages.length ? win.readMark : -1;
+		let markerEl = null;
+		win.messages.forEach(function (m, i) {
+			if (i === mark) {
+				markerEl = document.createElement('div');
+				markerEl.className = 'read-marker';
+				markerEl.textContent = 'new';
+				frag.appendChild(markerEl);
+			}
 			const div = document.createElement('div');
 			div.className = 'line';
 			div.innerHTML = m;
@@ -377,7 +411,9 @@
 		});
 		messagesEl.appendChild(frag);
 		requestAnimationFrame(function () {
-			messagesEl.scrollTop = messagesEl.scrollHeight;
+			// Start at the marker when there is more new than fits, otherwise at the bottom
+			if (markerEl) messagesEl.scrollTop = Math.min(markerEl.offsetTop - messagesEl.offsetTop, messagesEl.scrollHeight);
+			else messagesEl.scrollTop = messagesEl.scrollHeight;
 		});
 	}
 
