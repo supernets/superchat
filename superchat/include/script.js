@@ -279,6 +279,13 @@
 		});
 	}
 
+	// True when text contains the current nick as a whole word
+	function mentionsNick(text) {
+		const word = 'a-z0-9_\\-\\[\\]\\\\`^{}|';
+		const n = nick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		return new RegExp('(^|[^' + word + '])' + n + '($|[^' + word + '])', 'i').test(text);
+	}
+
 	function stripIRC(text) {
 		return text.replace(/\x03(\d{1,2}(,\d{1,2})?)?/g, '')
 		           .replace(/\x04([0-9a-fA-F]{6})?/g, '')
@@ -1020,8 +1027,7 @@
 			if (!windows[wn]) createWindow(wn);
 
 			if (isChan && !replayingHistory) {
-				const plain = stripIRC(text).toLowerCase();
-				if (plain.indexOf(nick.toLowerCase()) !== -1) {
+				if (mentionsNick(stripIRC(text))) {
 					markActivity(wn, true, true);
 					playNotificationSound();
 					sendDesktopNotification(fromNick + ' in ' + wn, stripIRC(text));
