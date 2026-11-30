@@ -136,6 +136,7 @@
 	const formatPopEl   = document.getElementById('format-pop');
 	const formatColorsEl = document.getElementById('format-colors');
 	const formatMoreBtn = document.getElementById('format-more');
+	const tsToggleBtn = document.getElementById('toggle-timestamps');
 	const fontDecBtn = document.getElementById('font-decrease');
 	const fontIncBtn = document.getElementById('font-increase');
 
@@ -313,10 +314,10 @@
 
 	function stampLine(html, timestamp) {
 		const t = timestamp ? new Date(timestamp) : new Date();
-		const ts = ('0' + t.getHours()).slice(-2) + ':' +
+		const ts = ('0' + (t.getHours() % 12 || 12)).slice(-2) + ':' +
 		           ('0' + t.getMinutes()).slice(-2) + ':' +
 		           ('0' + t.getSeconds()).slice(-2);
-		return '<span class="timestamp">' + ts + '</span> ' + html;
+		return '<span class="timestamp' + (t.getHours() < 12 ? ' am' : '') + '">' + ts + '</span> ' + html;
 	}
 
 	// Buffer kind for activity colors: 'channel', 'private' or 'other' (server/status/special buffers)
@@ -1416,6 +1417,16 @@
 		if (savedFontSize >= 8 && savedFontSize <= 20 && savedFontSize % 4 === 0) fontSize = savedFontSize;
 	} catch (e) { /* storage unavailable */ }
 	messagesEl.style.fontSize = fontSize + 'px';
+
+	// Timestamp visibility toggle
+	try {
+		if (localStorage.getItem('sc_hide_ts') === '1') messagesEl.classList.add('hide-ts');
+	} catch (e) { /* storage unavailable */ }
+
+	tsToggleBtn.addEventListener('click', function () {
+		const hidden = messagesEl.classList.toggle('hide-ts');
+		try { localStorage.setItem('sc_hide_ts', hidden ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+	});
 
 	fontDecBtn.addEventListener('click', function () {
 		if (fontSize > 8) {

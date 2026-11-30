@@ -441,6 +441,23 @@ body {
 	color: #555;
 }
 
+.timestamp.am {
+	color: #888;
+}
+
+#messages.hide-ts .timestamp {
+	display: none;
+}
+
+#messages.hide-ts .line {
+	padding-left: calc((var(--nick-col) + 4) * 1ch);
+	text-indent: calc((var(--nick-col) + 4) * -1ch);
+}
+
+#messages.hide-ts .line::after {
+	left: calc((var(--nick-col) + 2.35) * 1ch);
+}
+
 .nick-col {
 	display: inline-block;
 	width: calc(var(--nick-col) * 1ch);
@@ -700,6 +717,24 @@ body {
 
 #toggle-chanlist svg, #toggle-nicklist svg {
 	display: block;
+}
+
+#toggle-timestamps {
+	color: #555;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	flex-shrink: 0;
+	padding: 2px 4px;
+	margin-left: 10px;
+	user-select: none;
+}
+
+#toggle-timestamps svg {
+	display: block;
+}
+
+#toggle-timestamps:hover {
+	color: #fff;
 }
 
 #font-decrease, #font-increase {
@@ -976,7 +1011,7 @@ body {
 		padding: 2px 6px;
 	}
 
-	.timestamp {
+	.timestamp, #toggle-timestamps {
 		display: none;
 	}
 
