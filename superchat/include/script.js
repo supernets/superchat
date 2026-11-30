@@ -1523,18 +1523,20 @@
 		messagesEl.addEventListener('pointercancel', up);
 	});
 
-	// Font size adjustment: multiples of 4 keep Fairfax HD cells on whole pixels (0.5em wide, 0.75em baseline)
+	// Font size adjustment scales the whole UI; multiples of 4 keep Fairfax HD cells on whole pixels (0.5em wide, 0.75em baseline)
 	function updateFontSize() {
-		messagesEl.style.fontSize = fontSize + 'px';
+		appEl.style.setProperty('--fs', fontSize + 'px');
 		messagesEl.scrollTop = messagesEl.scrollHeight;
 		try { localStorage.setItem('sc_font_size', fontSize); } catch (e) { /* storage unavailable */ }
 	}
 
+	// Large screens start bigger until the user picks a size
+	if (window.innerWidth >= 1800) fontSize = 16;
 	try {
 		const savedFontSize = parseInt(localStorage.getItem('sc_font_size'), 10);
-		if (savedFontSize >= 8 && savedFontSize <= 20 && savedFontSize % 4 === 0) fontSize = savedFontSize;
+		if (savedFontSize >= 8 && savedFontSize <= 24 && savedFontSize % 4 === 0) fontSize = savedFontSize;
 	} catch (e) { /* storage unavailable */ }
-	messagesEl.style.fontSize = fontSize + 'px';
+	appEl.style.setProperty('--fs', fontSize + 'px');
 
 	// Timestamp visibility toggle
 	try {
@@ -1554,7 +1556,7 @@
 	});
 
 	fontIncBtn.addEventListener('click', function () {
-		if (fontSize < 20) {
+		if (fontSize < 24) {
 			fontSize += 4;
 			updateFontSize();
 		}
