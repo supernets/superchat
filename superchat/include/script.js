@@ -426,15 +426,18 @@
 		});
 	}
 
-	function renderChannelList() {
-		channelsEl.innerHTML = '';
-		const names = Object.keys(windows).sort(function (a, b) {
+	// Buffers in buffer-list order
+	function windowOrder() {
+		return Object.keys(windows).filter(function (n) { return !windows[n].hidden; }).sort(function (a, b) {
 			return (windows[a].number || 0) - (windows[b].number || 0);
 		});
-		for (const name of names) {
+	}
+
+	function renderChannelList() {
+		channelsEl.innerHTML = '';
+		for (const name of windowOrder()) {
 			const tab = document.createElement('div');
 			const win = windows[name];
-			if (win.hidden) continue;
 			let cls = 'tab';
 			if (name === activeWindow) {
 				cls += ' active';
@@ -1772,7 +1775,32 @@
 		renderChannelList();
 	}
 
+	// Buffer switching and chat scrolling from the keyboard (works while typing)
+	document.addEventListener('keydown', function (e) {
+		if (appEl.classList.contains('hidden')) return;
+		const order = windowOrder();
+		let target = null;
+		if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+			const i = order.indexOf(activeWindow);
+			target = order[(i + (e.key === 'ArrowUp' ? -1 : 1) + order.length) % order.length];
+		} else if (e.altKey && e.code === 'KeyA') {
+			// Highlights/PMs first, then unread messages, then any other activity
+			target = order.find(function (n) { return windows[n].mentioned; }) ||
+				order.find(function (n) { return windows[n].unread > 0; }) ||
+				order.find(function (n) { return windows[n].activity; });
+		} else if ((e.key === 'PageUp' || e.key === 'PageDown') && !e.altKey && !e.ctrlKey) {
+			e.preventDefault();
+			messagesEl.scrollTop += (e.key === 'PageUp' ? -1 : 1) * messagesEl.clientHeight * 0.9;
+			return;
+		} else {
+			return;
+		}
+		e.preventDefault();
+		if (target && target !== activeWindow) switchWindow(target);
+	});
+
 	inputEl.addEventListener('keydown', function (e) {
+		if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
 		if (e.key === 'ArrowUp') {
 			if (commandHistory.length) {
 				if (historyIndex < commandHistory.length - 1) historyIndex++;
