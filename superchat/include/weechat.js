@@ -291,7 +291,8 @@
 	}
 
 	function lineHtml(ld) {
-		return nickCol(ld.prefix, ld.highlight) + SC.linkify(segsHtml(parseColors(ld.message || '')));
+		const ev = (ld.tags_array || []).some(function (t) { return t === 'irc_join' || t === 'irc_part' || t === 'irc_quit'; });
+		return nickCol(ld.prefix, ld.highlight) + (ev ? '<span class="ev"></span>' : '') + SC.linkify(segsHtml(parseColors(ld.message || '')));
 	}
 
 	// ============================================================

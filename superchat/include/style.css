@@ -805,6 +805,28 @@ body {
 	display: block;
 }
 
+#toggle-events {
+	color: #555;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	flex-shrink: 0;
+	padding: 2px 4px;
+	margin-left: 10px;
+	user-select: none;
+}
+
+#toggle-events svg {
+	display: block;
+}
+
+#toggle-events:hover {
+	color: #fff;
+}
+
+#messages.hide-events .line:has(.ev) {
+	display: none;
+}
+
 #toggle-timestamps {
 	color: #555;
 	cursor: pointer;

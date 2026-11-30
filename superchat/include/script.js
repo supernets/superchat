@@ -139,6 +139,7 @@
 	const formatColorsEl = document.getElementById('format-colors');
 	const formatMoreBtn = document.getElementById('format-more');
 	const tsToggleBtn = document.getElementById('toggle-timestamps');
+	const evToggleBtn = document.getElementById('toggle-events');
 	const fontDecBtn = document.getElementById('font-decrease');
 	const fontIncBtn = document.getElementById('font-increase');
 	const jumpBtn    = document.getElementById('jump-btn');
@@ -888,7 +889,7 @@
 				}
 			}
 			if (windows[chan]) {
-				addMessage(chan, chatNick('-->', '#555') + '<span style="color:#555">' + esc(fromNick) + ' has joined</span>', timestamp);
+				addMessage(chan, chatNick('-->', '#555') + '<span class="ev"></span><span style="color:#555">' + esc(fromNick) + ' has joined</span>', timestamp);
 			}
 			if (chan === activeWindow) {
 				renderNickList();
@@ -911,7 +912,7 @@
 				windows[chan].nicks = windows[chan].nicks.filter(function (n) {
 					return n.replace(/^[~&@%+]+/, '') !== fromNick;
 				});
-				addMessage(chan, chatNick('<--', '#555') + '<span style="color:#555">' + esc(fromNick) + ' has left' +
+				addMessage(chan, chatNick('<--', '#555') + '<span class="ev"></span><span style="color:#555">' + esc(fromNick) + ' has left' +
 					(reason ? ' (' + esc(reason) + ')' : '') + '</span>', timestamp);
 				if (chan === activeWindow) {
 					renderNickList();
@@ -929,7 +930,7 @@
 				});
 				if (idx !== -1) {
 					windows[chan].nicks.splice(idx, 1);
-					addMessage(chan, chatNick('<--', '#555') + '<span style="color:#555">' + esc(fromNick) + ' has quit' +
+					addMessage(chan, chatNick('<--', '#555') + '<span class="ev"></span><span style="color:#555">' + esc(fromNick) + ' has quit' +
 						(reason ? ' (' + esc(reason) + ')' : '') + '</span>', timestamp);
 					if (chan === activeWindow) {
 						renderNickList();
@@ -1592,6 +1593,16 @@
 	tsToggleBtn.addEventListener('click', function () {
 		const hidden = messagesEl.classList.toggle('hide-ts');
 		try { localStorage.setItem('sc_hide_ts', hidden ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+	});
+
+	// Join/part/quit visibility toggle
+	try {
+		messagesEl.classList.toggle('hide-events', localStorage.getItem('sc_hide_events') === '1');
+	} catch (e) { /* storage unavailable */ }
+
+	evToggleBtn.addEventListener('click', function () {
+		const hidden = messagesEl.classList.toggle('hide-events');
+		try { localStorage.setItem('sc_hide_events', hidden ? '1' : '0'); } catch (e) { /* storage unavailable */ }
 	});
 
 	fontDecBtn.addEventListener('click', function () {
