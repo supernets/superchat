@@ -1538,10 +1538,13 @@
 	} catch (e) { /* storage unavailable */ }
 	appEl.style.setProperty('--fs', fontSize + 'px');
 
-	// Timestamp visibility toggle
+	// Timestamp visibility toggle (phones start with timestamps hidden until switched on)
+	let hideTs = window.innerWidth <= 600;
 	try {
-		if (localStorage.getItem('sc_hide_ts') === '1') messagesEl.classList.add('hide-ts');
+		const savedHideTs = localStorage.getItem('sc_hide_ts');
+		if (savedHideTs !== null) hideTs = savedHideTs === '1';
 	} catch (e) { /* storage unavailable */ }
+	messagesEl.classList.toggle('hide-ts', hideTs);
 
 	tsToggleBtn.addEventListener('click', function () {
 		const hidden = messagesEl.classList.toggle('hide-ts');

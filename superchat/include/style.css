@@ -1116,17 +1116,4 @@ body {
 	#topicbar {
 		padding: 2px 6px;
 	}
-
-	.timestamp, #toggle-timestamps {
-		display: none;
-	}
-
-	#messages .line {
-		padding-left: calc((var(--nick-col) + 4) * 1ch);
-		text-indent: calc((var(--nick-col) + 4) * -1ch);
-	}
-
-	#messages .line::after {
-		left: calc((var(--nick-col) + 2.35) * 1ch);
-	}
 }
