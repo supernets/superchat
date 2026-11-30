@@ -127,6 +127,7 @@
 	const inputNickEl   = document.getElementById('input-nick');
 	const toggleChanBtn = document.getElementById('toggle-chanlist');
 	const toggleNickBtn = document.getElementById('toggle-nicklist');
+	const mainEl        = document.getElementById('main');
 	const listviewEl     = document.getElementById('listview');
 	const listSearchEl   = document.getElementById('listview-search');
 	const listStatusEl   = document.getElementById('listview-status');
@@ -402,7 +403,10 @@
 			if (name === 'Status' || (win.vars && win.vars.type === 'server')) cls += ' server';
 			tab.className = cls;
 			tab.textContent = win.label || name;
-			tab.onclick = (function (n) { return function () { switchWindow(n); }; })(name);
+			tab.onclick = (function (n) { return function () {
+				if (isMobile()) closeDrawers();
+				switchWindow(n);
+			}; })(name);
 			channelsEl.appendChild(tab);
 		}
 	}
@@ -461,12 +465,21 @@
 		return name && (name[0] === '#' || name[0] === '&');
 	}
 
+	function isMobile() {
+		return window.innerWidth <= 600;
+	}
+
+	function updateDrawerState() {
+		mainEl.classList.toggle('drawer-open', isMobile() && (!channelsEl.classList.contains('hidden') || !nicklistEl.classList.contains('hidden')));
+	}
+
 	function updateNicklistVisibility() {
 		if (showNicklist && isChanWindow(activeWindow)) {
 			nicklistEl.classList.remove('hidden');
 		} else {
 			nicklistEl.classList.add('hidden');
 		}
+		updateDrawerState();
 	}
 
 	function updateChanlistVisibility() {
@@ -475,6 +488,15 @@
 		} else {
 			channelsEl.classList.add('hidden');
 		}
+		updateDrawerState();
+	}
+
+	function closeDrawers() {
+		showChanlist = showNicklist = false;
+		toggleChanBtn.classList.remove('active');
+		toggleNickBtn.classList.remove('active');
+		updateChanlistVisibility();
+		updateNicklistVisibility();
 	}
 
 	function updateInputNick() {
@@ -1297,17 +1319,26 @@
 	updateChanlistVisibility();
 
 	toggleChanBtn.addEventListener('click', function () {
-		showChanlist = !showChanlist;
+		const open = !showChanlist;
+		if (isMobile()) closeDrawers();
+		showChanlist = open;
 		toggleChanBtn.classList.toggle('active', showChanlist);
 		updateChanlistVisibility();
 		messagesEl.scrollTop = messagesEl.scrollHeight;
 	});
 
 	toggleNickBtn.addEventListener('click', function () {
-		showNicklist = !showNicklist;
+		const open = !showNicklist;
+		if (isMobile()) closeDrawers();
+		showNicklist = open;
 		toggleNickBtn.classList.toggle('active', showNicklist);
 		updateNicklistVisibility();
 		messagesEl.scrollTop = messagesEl.scrollHeight;
+	});
+
+	// Tapping the dimmed chat behind an open drawer closes it
+	mainEl.addEventListener('click', function (e) {
+		if (e.target === mainEl && mainEl.classList.contains('drawer-open')) closeDrawers();
 	});
 
 	// ============================================================

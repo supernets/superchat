@@ -978,14 +978,39 @@ body {
 		width: 70px;
 	}
 
+	/* Side panels slide over the chat as drawers; tapping the dimmed chat closes them */
+	#main {
+		position: relative;
+	}
+
+	#main.drawer-open::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		background: rgba(0, 0, 0, 0.6);
+	}
+
+	#channels, #nicklist {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		z-index: 5;
+		width: min(70vw, 240px) !important;
+		min-width: 0 !important;
+		box-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
+	}
+
 	#channels {
-		width: 120px;
-		min-width: 120px;
+		left: 0;
 	}
 
 	#nicklist {
-		width: 120px;
-		min-width: 120px;
+		right: 0;
+	}
+
+	.resizer {
+		display: none;
 	}
 
 	#input, #input-preview {
@@ -997,13 +1022,13 @@ body {
 	}
 
 	#channels .tab {
-		padding: 8px 6px;
-		font-size: 12px;
+		padding: 10px 10px;
+		font-size: 14px;
 	}
 
 	#nicklist .nick {
-		font-size: 12px;
-		padding: 1px 4px;
+		font-size: 14px;
+		padding: 4px 10px;
 	}
 
 	#topicbar {
