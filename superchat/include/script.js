@@ -305,6 +305,7 @@
 	function switchWindow(name) {
 		if (!windows[name]) createWindow(name);
 		if (windows[activeWindow] && activeWindow !== name) windows[activeWindow].readMark = windows[activeWindow].messages.length;
+		if (activeWindow !== name && pasteLines.length) cancelPaste();
 		activeWindow = name;
 		windows[name].unread = 0;
 		windows[name].mentioned = false;
@@ -1808,17 +1809,41 @@
 		processInput(text);
 	});
 
+	// Multi-line paste waits for confirmation before anything is sent
+	const pasteBarEl = document.getElementById('paste-bar');
+	let pasteLines = [];
+
+	// Showing/hiding the bar changes the chat height; stay pinned to the bottom if we were there
+	function setPasteBar(show) {
+		const atBottom = messagesEl.scrollTop + messagesEl.clientHeight >= messagesEl.scrollHeight - 20;
+		pasteBarEl.classList.toggle('hidden', !show);
+		if (atBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
+	}
+
+	function cancelPaste() {
+		pasteLines = [];
+		setPasteBar(false);
+	}
+
 	inputEl.addEventListener('paste', function (e) {
 		var cbd = e.clipboardData || window.clipboardData;
 		var clip = cbd.getData('text/plain') || cbd.getData('text') || '';
-		var lines = clip.split(/\r?\n/);
+		var lines = clip.split(/\r?\n/).filter(Boolean);
 		if (lines.length <= 1) return;
 
 		e.preventDefault();
-		for (var i = 0; i < lines.length; i++) {
-			if (lines[i]) processInput(lines[i]);
-		}
+		pasteLines = lines;
+		document.getElementById('paste-text').textContent = 'Paste ' + lines.length + ' lines to ' + activeWindow + '?';
+		setPasteBar(true);
 	});
+
+	document.getElementById('paste-send').addEventListener('click', function () {
+		const lines = pasteLines;
+		cancelPaste();
+		inputEl.focus();
+		lines.forEach(function (l) { processInput(l); });
+	});
+	document.getElementById('paste-cancel').addEventListener('click', cancelPaste);
 
 	// ============================================================
 	//  Channel list view (/list): searchable, sortable, tap a row to join

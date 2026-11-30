@@ -839,6 +839,43 @@ body {
 	color: #fff;
 }
 
+/* --- Multi-line paste confirm --- */
+#paste-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 6px;
+	background: #1a1a00;
+	border-top: 1px solid #440;
+	color: #ff0;
+	font-size: 12px;
+}
+
+#paste-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#paste-bar button {
+	background: #1a1a1a;
+	color: #c0c0c0;
+	border: 1px solid #333;
+	padding: 3px 10px;
+	font-family: 'Fairfax HD', 'Courier New', 'Lucida Console', monospace;
+	font-size: 12px;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+#paste-bar button:hover {
+	background: #2a2a2a;
+	color: #fff;
+	border-color: #666;
+}
+
 /* --- Input row --- */
 #input-row {
 	display: flex;
