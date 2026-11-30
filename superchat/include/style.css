@@ -298,13 +298,14 @@ body {
 }
 
 #channels .tab {
+	display: flex;
+	align-items: center;
+	gap: 4px;
 	padding: 6px 8px;
 	cursor: pointer;
 	color: #888;
 	border-bottom: 1px solid #1a1a1a;
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 	font-family: 'Fairfax HD', 'Courier New', 'Lucida Console', monospace;
 	font-size: var(--fs);
 	-webkit-tap-highlight-color: transparent;
@@ -344,6 +345,44 @@ body {
 
 #channels .tab.mentioned {
 	color: #ff0;
+}
+
+#channels .tab-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#channels .tab-count {
+	flex-shrink: 0;
+	min-width: 2ch;
+	padding: 0 4px;
+	background: #033;
+	color: #0ff;
+	font-size: 0.85em;
+	text-align: center;
+	border-radius: 2px;
+}
+
+#channels .tab.mentioned .tab-count {
+	background: #330;
+	color: #ff0;
+}
+
+#channels .tab-close {
+	flex-shrink: 0;
+	visibility: hidden;
+	color: #666;
+	padding: 0 2px;
+}
+
+#channels .tab:hover .tab-close {
+	visibility: visible;
+}
+
+#channels .tab-close:hover {
+	color: #f55;
 }
 
 /* --- Panel resize handles --- */
@@ -1108,6 +1147,10 @@ body {
 
 	#input, #input-preview, #input-nick {
 		font-size: max(16px, calc(var(--fs) + 2px));
+	}
+
+	#channels .tab.active .tab-close {
+		visibility: visible;
 	}
 
 	#channels .tab {

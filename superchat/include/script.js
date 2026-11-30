@@ -32,6 +32,7 @@
 	let reconnectTimer = null;
 	let quitting = false;
 	let wcMode = false;
+	let replayingHistory = 0;
 
 	// --- Notification sound (short beep generated via AudioContext) ---
 	let audioCtx = null;
@@ -335,7 +336,7 @@
 	// brighter white = any other activity; server/special buffers only ever get brighter white
 	function markActivity(name, isMessage, isHighlight) {
 		const win = windows[name];
-		if (!win || name === activeWindow) return;
+		if (!win || name === activeWindow || replayingHistory) return;
 		const kind = windowKind(name);
 		if (kind === 'channel' && isHighlight) win.mentioned = true;
 		else if (kind === 'channel' && isMessage) win.unread++;
@@ -438,7 +439,27 @@
 			}
 			if (name === 'Status' || (win.vars && win.vars.type === 'server')) cls += ' server';
 			tab.className = cls;
-			tab.textContent = win.label || name;
+			const label = document.createElement('span');
+			label.className = 'tab-name';
+			label.textContent = win.label || name;
+			tab.appendChild(label);
+			if (name !== activeWindow && win.unread > 0) {
+				const count = document.createElement('span');
+				count.className = 'tab-count';
+				count.textContent = win.unread > 999 ? '999+' : win.unread;
+				tab.appendChild(count);
+			}
+			if (!wcMode && name !== 'Status' && name !== 'Hilights') {
+				const close = document.createElement('span');
+				close.className = 'tab-close';
+				close.textContent = '\u00d7';
+				close.title = isChanWindow(name) ? 'Leave ' + name : 'Close';
+				close.onclick = (function (n) { return function (e) {
+					e.stopPropagation();
+					closeWindow(n);
+				}; })(name);
+				tab.appendChild(close);
+			}
 			tab.onclick = (function (n) { return function () {
 				if (isMobile()) closeDrawers();
 				switchWindow(n);
@@ -733,7 +754,10 @@
 				if (batches[id]) {
 					const batch = batches[id];
 					delete batches[id];
+					const history = /chathistory$/.test(batch.type);
+					if (history) replayingHistory++;
 					batch.messages.forEach(function (m) { handleMessage(m); });
+					if (history) replayingHistory--;
 				}
 			}
 			break;
@@ -1691,16 +1715,7 @@
 				break;
 
 			case 'close':
-				if (activeWindow !== 'Status' && activeWindow !== 'Hilights') {
-					const w = activeWindow;
-					if (w[0] === '#' || w[0] === '&') send('PART ' + w);
-					delete windows[w];
-					delete channelModes[w];
-					delete channelTopics[w];
-					delete historyLoaded[w];
-					switchWindow('Status');
-					renderChannelList();
-				}
+				closeWindow(activeWindow);
 				break;
 
 			case 'clear':
@@ -1729,6 +1744,22 @@
 				addMessage(activeWindow, chatNick(nick, getNickColor(nick)) + formatIRC(text));
 			}
 		}
+	}
+
+	// Leave a channel / close a query (Status and Hilights stay)
+	function closeWindow(w) {
+		if (w === 'Status' || w === 'Hilights' || !windows[w]) return;
+		if (windows[w].listView) {
+			if (w !== activeWindow) switchWindow(w);
+			return closeListWindow();
+		}
+		if (w[0] === '#' || w[0] === '&') send('PART ' + w);
+		delete windows[w];
+		delete channelModes[w];
+		delete channelTopics[w];
+		delete historyLoaded[w];
+		if (activeWindow === w) switchWindow('Status');
+		renderChannelList();
 	}
 
 	inputEl.addEventListener('keydown', function (e) {
