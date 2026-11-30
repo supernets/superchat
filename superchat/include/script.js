@@ -1497,6 +1497,7 @@
 		return g && Math.abs(e.clientX - g.x) <= (e.pointerType === 'touch' ? 10 : 4) ? g : null;
 	}
 
+	if (window.innerWidth <= 600) setNickCol(8);
 	try {
 		const savedNickCol = parseInt(localStorage.getItem('sc_nick_col'), 10);
 		if (savedNickCol) setNickCol(savedNickCol);
