@@ -1047,6 +1047,9 @@
 				sendDesktopNotification('Message from ' + fromNick, stripIRC(isAction ? text.slice(8, -1) : text));
 			}
 
+			windows[wn].spoke = windows[wn].spoke || {};
+			windows[wn].spoke[fromNick.toLowerCase()] = Date.now();
+
 			const nc = getNickColor(fromNick);
 			if (isAction) {
 				const at = text.slice(8, -1);
@@ -2122,28 +2125,46 @@
 
 	buildSwatches();
 
-	// --- Tab completion for nicks ---
+	// --- Tab completion: repeated Tab cycles matches (recent speakers first); #partial completes joined channels ---
+	let tabState = null;
+
 	function tabComplete() {
 		const val = inputEl.value;
 		const cursorPos = inputEl.selectionStart;
-		const before = val.substring(0, cursorPos);
-		const after = val.substring(cursorPos);
-		const words = before.split(' ');
-		const partial = words[words.length - 1].toLowerCase();
-		if (!partial) return;
 
-		const win = windows[activeWindow];
-		if (!win || !win.nicks.length) return;
-
-		const match = win.nicks.find(function (n) {
-			return n.replace(/^[~&@%+]+/, '').toLowerCase().indexOf(partial) === 0;
-		});
-		if (match) {
-			const bare = match.replace(/^[~&@%+]+/, '');
-			words[words.length - 1] = bare + (words.length === 1 ? ': ' : ' ');
-			inputEl.value = words.join(' ') + after;
-			updateInputPreview();
+		// Continue cycling when nothing changed since the last Tab
+		if (!tabState || tabState.value !== val || tabState.cursor !== cursorPos) {
+			const before = val.substring(0, cursorPos);
+			const start = before.lastIndexOf(' ') + 1;
+			const partial = before.substring(start).toLowerCase();
+			if (!partial) return;
+			const win = windows[activeWindow];
+			let matches;
+			if (partial[0] === '#' || partial[0] === '&') {
+				matches = Object.keys(windows).filter(function (w) { return isChanWindow(w) && w.toLowerCase().indexOf(partial) === 0; }).sort();
+			} else {
+				if (!win || !win.nicks.length) return;
+				const spoke = win.spoke || {};
+				matches = win.nicks.map(function (n) { return n.replace(/^[~&@%+]+/, ''); })
+					.filter(function (n) { return n.toLowerCase().indexOf(partial) === 0 && n !== nick; })
+					.sort(function (a, b) {
+						return (spoke[b.toLowerCase()] || 0) - (spoke[a.toLowerCase()] || 0) || a.toLowerCase().localeCompare(b.toLowerCase());
+					});
+			}
+			if (!matches.length) return;
+			tabState = { matches: matches, idx: -1, start: start, end: cursorPos, after: val.substring(cursorPos) };
 		}
+
+		const st = tabState;
+		st.idx = (st.idx + 1) % st.matches.length;
+		const m = st.matches[st.idx];
+		const insert = m + (st.start === 0 && m[0] !== '#' && m[0] !== '&' ? ': ' : ' ');
+		inputEl.value = val.substring(0, st.start) + insert + st.after;
+		const pos = st.start + insert.length;
+		inputEl.setSelectionRange(pos, pos);
+		st.value = inputEl.value;
+		st.cursor = pos;
+		updateInputPreview();
 	}
 
 	// --- Internals shared with weechat.js ---
